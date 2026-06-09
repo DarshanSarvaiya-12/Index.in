@@ -3,6 +3,7 @@ const axios = require('axios');
 const cors = require('cors');
 
 const app = express();
+app.get('/', (req, res) => res.json({ status: 'ok', message: 'Server is running' }));
 const PORT = process.env.PORT || 5000;
 
 app.use(cors());
