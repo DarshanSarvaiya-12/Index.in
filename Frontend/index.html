@@ -212,7 +212,7 @@
     <main class="dashboard-grid" id="dashboard">
         <div class="loading-screen" id="initial-loader">
             <div class="spinner"></div>
-            <p style="color: var(--text-muted);">Connecting to data pipeline...</p>
+            <p style="color: var(--text-muted);">Fatching Data...</p>
             <p style="font-size:0.75rem; color:var(--accent-color); margin-top:8px;">Render servers might take up to 30s to wake up on initial load.</p>
         </div>
     </main>
@@ -227,7 +227,7 @@
         const dashboard = document.getElementById('dashboard');
         const countdownText = document.getElementById('countdown-text');
         
-        let secondsLeft = 60;
+        let secondsLeft = 20;
         let countdownInterval;
 
         // Core logic to fetch index metrics from your server
@@ -294,10 +294,10 @@
             setTimeout(fetchMarketData, 10000);
         }
 
-        // Logic loop tracking the 60-second visual updates
+        // Logic loop tracking the 20-second visual updates
         function resetCountdown() {
             clearInterval(countdownInterval);
-            secondsLeft = 60;
+            secondsLeft = 20;
             countdownText.innerText = `Auto-refresh in ${secondsLeft}s`;
 
             countdownInterval = setInterval(() => {
