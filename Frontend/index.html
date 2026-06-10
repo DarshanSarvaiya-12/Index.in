@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Index.in - Live Global Market Trackers</title>
+    <style>
+        /* Modern CSS Variables for Easy Customization */
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --up-color: #22c55e;
+            --down-color: #ef4444;
+            --accent-color: #3b82f6;
+            --border-radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0 24px 0;
+            border-bottom: 1px solid #334155;
+            margin-bottom: 24px;
+        }
+
+        .logo-area h1 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-area span {
+            color: var(--accent-color);
+        }
+
+        .status-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            background: #1d4ed820;
+            padding: 6px 12px;
+            border-radius: 20px;
+            border: 1px solid #3b82f640;
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--up-color);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        }
+
+        /* Responsive Dashboard Grid Layout */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        /* Professional Stock Card Styling */
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid #334155;
+            border-radius: var(--border-radius);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .card:active {
+            transform: scale(0.98);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .index-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .index-symbol {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            background: #334155;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .card-body {
+            margin-bottom: 8px;
+        }
+
+        .price-display {
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 4px;
+        }
+
+        .change-display {
+            font-size: 0.95rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .card-footer {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            border-top: 1px solid #334155;
+            padding-top: 8px;
+            margin-top: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Positive vs Negative Color Classes */
+        .stock-up { color: var(--up-color); }
+        .stock-down { color: var(--down-color); }
+
+        /* Loader & Error Screens */
+        .loading-screen, .error-screen {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 40px;
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            border: 1px solid #334155;
+        }
+
+        .spinner {
+            border: 3px solid #334155;
+            border-top: 3px solid var(--accent-color);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 12px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        footer {
+            margin-top: auto;
+            padding: 40px 0 16px 0;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-area">
+            <h1>Index<span>.in</span></h1>
+        </div>
+        <div class="status-container">
+            <div class="live-dot"></div>
+            <span id="countdown-text">Syncing...</span>
+        </div>
+    </header>
+
+    <main class="dashboard-grid" id="dashboard">
+        <div class="loading-screen" id="initial-loader">
+            <div class="spinner"></div>
+            <p style="color: var(--text-muted);">Connecting to data pipeline...</p>
+            <p style="font-size:0.75rem; color:var(--accent-color); margin-top:8px;">Render servers might take up to 30s to wake up on initial load.</p>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Index.in • Built for Mobile Viewports</p>
+    </footer>
+
+    <script>
+        // Pointing directly to your functional live Render API URL
+        const API_URL = 'https://index-in.onrender.com/api/indices';
+        const dashboard = document.getElementById('dashboard');
+        const countdownText = document.getElementById('countdown-text');
+        
+        let secondsLeft = 60;
+        let countdownInterval;
+
+        // Core logic to fetch index metrics from your server
+        async function fetchMarketData() {
+            try {
+                const response = await fetch(API_URL);
+                if (!response.ok) throw new Error('Network failure');
+                
+                const data = await response.json();
+                renderDashboard(data);
+                resetCountdown();
+            } catch (error) {
+                console.error("Fetch Error:", error);
+                showErrorScreen();
+            }
+        }
+
+        // Generate UI Cards dynamically from the API JSON object array
+        function renderDashboard(indices) {
+            dashboard.innerHTML = ''; // Clear loaders or old data
+            
+            indices.forEach(index => {
+                if (index.status === 'error') return; // Skip faulty item calculations
+
+                const isPositive = parseFloat(index.change) >= 0;
+                const changeSign = isPositive ? '+' : '';
+                const colorClass = isPositive ? 'stock-up' : 'stock-down';
+                const icon = isPositive ? '▲' : '▼';
+
+                const cardHTML = `
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="index-name">${index.name}</span>
+                            <span class="index-symbol">${index.symbol}</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="price-display">${index.price}</div>
+                            <div class="change-display ${colorClass}">
+                                <span>${icon} ${changeSign}${index.change}</span>
+                                <span>(${changeSign}${index.changePercent}%)</span>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <span>Currency: ${index.currency}</span>
+                            <span>Updated: ${index.updatedAt || 'Live'}</span>
+                        </div>
+                    </div>
+                `;
+                dashboard.innerHTML += cardHTML;
+            });
+        }
+
+        // Error message fallback UI if the backend goes offline
+        function showErrorScreen() {
+            clearInterval(countdownInterval);
+            countdownText.innerText = "Offline";
+            dashboard.innerHTML = `
+                <div class="error-screen">
+                    <p style="color: var(--down-color); font-weight:bold; margin-bottom:8px;">Connection Interrupted</p>
+                    <p style="color: var(--text-muted); font-size:0.85rem;">Unable to access backend feed. Retrying connection automatically...</p>
+                </div>
+            `;
+            // Keep trying to reconnect every 10 seconds if it's down
+            setTimeout(fetchMarketData, 10000);
+        }
+
+        // Logic loop tracking the 60-second visual updates
+        function resetCountdown() {
+            clearInterval(countdownInterval);
+            secondsLeft = 60;
+            countdownText.innerText = `Auto-refresh in ${secondsLeft}s`;
+
+            countdownInterval = setInterval(() => {
+                secondsLeft--;
+                if (secondsLeft <= 0) {
+                    clearInterval(countdownInterval);
+                    countdownText.innerText = "Refreshing...";
+                    fetchMarketData();
+                } else {
+                    countdownText.innerText = `Auto-refresh in ${secondsLeft}s`;
+                }
+            }, 1000);
+        }
+
+        // Fire initial call when page window opens
+        fetchMarketData();
+    </script>
+</body>
+</html>
