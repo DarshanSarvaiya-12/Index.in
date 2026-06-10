@@ -4,7 +4,7 @@
   "description": "Stock Market Index live Tracker",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F00",
+  "background_color": "#FFF",
   "theme_color": "#FFF",
   "orientation": "portrait",
   "icons": [
