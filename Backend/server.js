@@ -8,23 +8,47 @@ app.use(express.json());
 app.get('/', (req, res) => res.json({ status: 'ok', message: 'Server is running' }));
 const PORT = process.env.PORT || 5000;
 
+// Expanded Asset List grouped by structural navigation categories
 const INDICES = [
-    { name: "Nifty 50", symbol: "^NSEI" },
-    { name: "Sensex", symbol: "^BSESN" },
-    { name: "Nasdaq", symbol: "^IXIC" },
-    { name: "S&P 500", symbol: "^GSPC" },
-    { name: "Dow Jones", symbol: "^DJI" },
-    { name: "Nikkei 225", symbol: "^N225" },
-    { name: "FTSE 100", symbol: "^FTSE" },
-    { name: "DAX", symbol: "^GDAXI" },
-    { name: "Hang Seng", symbol: "^HSI" },
-    { name: "KOSPI", symbol: "^KS11" }
+    // India Category
+    { name: "Nifty 50", symbol: "^NSEI", category: "India" },
+    { name: "Sensex", symbol: "^BSESN", category: "India" },
+    
+    // US Category
+    { name: "Nasdaq", symbol: "^IXIC", category: "US" },
+    { name: "S&P 500", symbol: "^GSPC", category: "US" },
+    { name: "Dow Jones", symbol: "^DJI", category: "US" },
+    
+    // Asian Category
+    { name: "Nikkei 225", symbol: "^N225", category: "Asian" },
+    { name: "Hang Seng", symbol: "^HSI", category: "Asian" },
+    { name: "KOSPI", symbol: "^KS11", category: "Asian" },
+    
+    // Global Standalones
+    { name: "FTSE 100", symbol: "^FTSE", category: "Global" },
+    { name: "DAX", symbol: "^GDAXI", category: "Global" },
+    
+    // Middle East Category
+    { name: "Tadawul Index", symbol: "^TASI.SR", category: "Middle East" },
+    { name: "TA-35 Index", symbol: "^TA35", category: "Middle East" },
+    
+    // Commodity Category
+    { name: "Gold Gold", symbol: "GC=F", category: "Commodity" },
+    { name: "Crude Oil", symbol: "CL=F", category: "Commodity" },
+    { name: "Silver", symbol: "SI=F", category: "Commodity" },
+    
+    // Forex Category
+    { name: "EUR / USD", symbol: "EURUSD=X", category: "Forex" },
+    { name: "USD / INR", symbol: "USDINR=X", category: "Forex" },
+    { name: "GBP / USD", symbol: "GBPUSD=X", category: "Forex" },
+    
+    // Crypto Category
+    { name: "Bitcoin USD", symbol: "BTC-USD", category: "Crypto" },
+    { name: "Ethereum USD", symbol: "ETH-USD", category: "Crypto" }
 ];
 
-// In-memory variable to hold the latest stock data
 let stockDataCache = [];
 
-// Helper function to fetch data for an individual index
 async function fetchIndexData(index) {
     const url = `https://query1.finance.yahoo.com/v8/finance/chart/${index.symbol}`;
     try {
@@ -35,7 +59,7 @@ async function fetchIndexData(index) {
         });
         const result = response.data.chart.result[0];
         const meta = result.meta;
-        
+
         const currentPrice = meta.regularMarketPrice;
         const previousClose = meta.previousClose;
         const change = currentPrice - previousClose;
@@ -44,6 +68,7 @@ async function fetchIndexData(index) {
         return {
             name: index.name,
             symbol: index.symbol,
+            category: index.category,
             price: currentPrice.toFixed(2),
             change: change.toFixed(2),
             changePercent: changePercent.toFixed(2),
@@ -55,13 +80,13 @@ async function fetchIndexData(index) {
         return {
             name: index.name,
             symbol: index.symbol,
+            category: index.category,
             status: "error",
             message: error.message
         };
     }
 }
 
-// Core Function: Fetches all data and updates the memory storage
 async function updateMarketDataCache() {
     console.log(`[${new Date().toLocaleTimeString()}] Fetching fresh data from Yahoo...`);
     const requests = INDICES.map(index => fetchIndexData(index));
@@ -69,13 +94,9 @@ async function updateMarketDataCache() {
     console.log("Cache updated successfully.");
 }
 
-// 1. Fetch data immediately when the server starts up
 updateMarketDataCache();
-
-// 2. Automatically repeat the fetch process every 60 seconds (60000 ms)
 setInterval(updateMarketDataCache, 60000);
 
-// API Route: Serves the stored background data instantly to your frontend
 app.get('/api/indices', (req, res) => {
     res.json(stockDataCache);
 });
