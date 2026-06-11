@@ -4,10 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Index.in - Live Global Market Trackers</title>
-<link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#FFF" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-title" content="Index.in" />
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#FFF" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Index.in" />
     <style>
         /* Modern CSS Variables for Easy Customization */
         :root {
@@ -82,6 +82,45 @@
             0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
             70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
             100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        }
+
+        /* Horizontally Movable Button Container */
+        .market-nav-scroll {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            white-space: nowrap;
+            padding-bottom: 12px;
+            margin-bottom: 24px;
+            -webkit-overflow-scrolling: touch; /* Smooth scroll for iOS mobile */
+            scrollbar-width: none; /* Hide scrollbar for Firefox */
+            -ms-overflow-style: none; /* Hide scrollbar for IE and Edge */
+        }
+
+        /* Hide scrollbar for Chrome, Safari, and Opera */
+        .market-nav-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        .nav-filter-btn {
+            background-color: var(--card-bg);
+            color: var(--text-muted);
+            border: 1px solid #334155;
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex-shrink: 0; /* Prevents buttons from squeezing together on mobile */
+        }
+
+        .nav-filter-btn.active, .nav-filter-btn:active {
+            background-color: var(--accent-color);
+            color: var(--text-main);
+            border-color: var(--accent-color);
         }
 
         /* Responsive Dashboard Grid Layout */
@@ -209,6 +248,17 @@
         </div>
     </header>
 
+    <nav class="market-nav-scroll" id="market-filter-bar">
+        <button class="nav-filter-btn active">India</button>
+        <button class="nav-filter-btn">US</button>
+        <button class="nav-filter-btn">Asian</button>
+        <button class="nav-filter-btn">Middle East</button>
+        <button class="nav-filter-btn">Commodity</button>
+        <button class="nav-filter-btn">Forex</button>
+        <button class="nav-filter-btn">Crypto</button>
+        <button class="nav-filter-btn">Global</button>
+    </nav>
+
     <main class="dashboard-grid" id="dashboard">
         <div class="loading-screen" id="initial-loader">
             <div class="spinner"></div>
@@ -226,16 +276,25 @@
         const API_URL = 'https://index-in.onrender.com/api/indices';
         const dashboard = document.getElementById('dashboard');
         const countdownText = document.getElementById('countdown-text');
-        
+
         let secondsLeft = 20;
         let countdownInterval;
+
+        // Visual Selection Logic for Filter Buttons
+        const filterButtons = document.querySelectorAll('.nav-filter-btn');
+        filterButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                filterButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+            });
+        });
 
         // Core logic to fetch index metrics from your server
         async function fetchMarketData() {
             try {
                 const response = await fetch(API_URL);
                 if (!response.ok) throw new Error('Network failure');
-                
+
                 const data = await response.json();
                 renderDashboard(data);
                 resetCountdown();
@@ -248,7 +307,7 @@
         // Generate UI Cards dynamically from the API JSON object array
         function renderDashboard(indices) {
             dashboard.innerHTML = ''; // Clear loaders or old data
-            
+
             indices.forEach(index => {
                 if (index.status === 'error') return; // Skip faulty item calculations
 
