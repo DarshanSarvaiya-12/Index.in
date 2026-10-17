@@ -1,4 +1,4 @@
-```react
+react
 import React, { useState, useEffect, useMemo } from 'react';
 // WHY WE USE THIS (lucide-react):
 // Provides lightweight, scalable vector icons that enhance visual hierarchy and affordance
@@ -1081,4 +1081,3 @@ export default function App() {
     </div>
   );
 }
-```
